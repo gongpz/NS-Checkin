@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NodeSeek 自动签到</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 280px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      font-size: 13px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .header .icon {
+      font-size: 36px;
+      margin-bottom: 4px;
+    }
+    .header .title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* 状态卡片 */
+    .status-card {
+      background: #16213e;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .status-icon {
+      font-size: 32px;
+      margin-bottom: 4px;
+    }
+    .status-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .status-title.green { color: #4ade80; }
+    .status-title.amber { color: #fbbf24; }
+    .status-title.red   { color: #f87171; }
+    .status-detail {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    /* 模式选择 */
+    .mode-section {
+      margin-bottom: 12px;
+    }
+    .mode-label {
+      font-size: 11px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .mode-row {
+      display: flex;
+      gap: 8px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 8px 4px;
+      border: 1.5px solid #334155;
+      border-radius: 8px;
+      background: #16213e;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 12px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .mode-btn:hover { border-color: #6366f1; color: #c7d2fe; }
+    .mode-btn.active {
+      border-color: #6366f1;
+      background: #1e1b4b;
+      color: #a5b4fc;
+    }
+    .mode-btn .emoji { font-size: 18px; display: block; margin-bottom: 2px; }
+
+    /* 按钮 */
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 8px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #94a3b8;
+    }
+    .btn-secondary:hover { border-color: #6366f1; color: #c7d2fe; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 日志 */
+    .log-section { margin-top: 8px; }
+    .log-header {
+      font-size: 11px;
+      color: #64748b;
+      cursor: pointer;
+      padding: 6px 0;
+      user-select: none;
+    }
+    .log-header:hover { color: #94a3b8; }
+    .log-content {
+      background: #0f172a;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 10px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      color: #94a3b8;
+      line-height: 1.6;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="icon">🍗</div>
+    <div class="title">NodeSeek 自动签到</div>
+  </div>
+
+  <div class="status-card">
+    <div class="status-icon" id="statusIcon">⏳</div>
+    <div class="status-title amber" id="statusTitle">加载中…</div>
+    <div class="status-detail" id="statusDetail"></div>
+  </div>
+
+  <div class="mode-section">
+    <div class="mode-label">签到模式</div>
+    <div class="mode-row">
+      <button class="mode-btn active" id="modeDefault">
+        <span class="emoji">🎯</span>固定 5 鸡腿
+      </button>
+      <button class="mode-btn" id="modeRandom">
+        <span class="emoji">🎲</span>试试手气
+      </button>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" id="checkinBtn">立即签到</button>
+  <button class="btn btn-secondary" id="openSiteBtn">打开 NodeSeek</button>
+
+  <div class="log-section" id="logSection">
+    <div class="log-header" id="logToggle">📋 签到日志 ▴</div>
+    <pre class="log-content" id="logContent" style="display:block;"></pre>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# 打包文件
+*.zip
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 开发文件
+generate-icons.ps1

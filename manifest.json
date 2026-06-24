@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "NodeSeek 自动签到",
+  "short_name": "NodeSeek签到",
+  "version": "2.0.1",
+  "description": "浏览器启动后自动在后台签到 NodeSeek 论坛。支持固定获得 5 鸡腿和试试手气两种模式，无需手动操作。",
+  "author": "NodeSeek Community",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "alarms",
+    "notifications",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://www.nodeseek.com/*",
+    "https://nodeseek.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "NodeSeek 自动签到",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}
